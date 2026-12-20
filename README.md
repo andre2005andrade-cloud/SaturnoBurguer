@@ -1,28 +1,22 @@
-# Saturno Burger — website
+# Saturno Burger — website e plataforma de encomendas
 
-Website estático e responsivo em HTML, CSS e JavaScript, preparado para publicação no GitHub Pages ou Cloudflare Pages.
+Website espacial responsivo. O checkout recolhe dados do cliente, modalidade (recolha/entrega), método de pagamento e produtos.
 
-## Estrutura
-- `index.html` — site, estilos e interações.
-- `README.md` — instruções de configuração e publicação.
+## Infraestrutura necessária (Cloudflare Pages)
+O frontend usa Pages Functions em `/functions/api/orders.js` e uma base de dados Cloudflare D1.
 
-## Configurar WhatsApp
-No `index.html`, procura por:
+1. Criar uma base de dados D1 no Cloudflare.
+2. Executar o conteúdo de `schema.sql` na consola D1.
+3. Em Pages → Settings → Functions, associar a base de dados com binding **DB**.
+4. Definir a variável **PUBLIC_SITE_URL** com o URL público do site.
+5. Para pagamento online, criar uma conta Stripe e definir o segredo **STRIPE_SECRET_KEY** nas variáveis secretas do Pages. O checkout usa Stripe Checkout; métodos como cartão e MB WAY dependem dos métodos ativados e disponíveis na conta Stripe.
+6. Fazer deploy do projeto no Cloudflare Pages. GitHub Pages não executa Pages Functions.
 
-```js
-const phone="351XXXXXXXXX";
-```
+## Estado atual
+- O endpoint regista encomendas com pagamento na entrega/recolha em D1.
+- O fluxo de pagamento online cria uma sessão Stripe quando a chave está configurada.
+- Ainda falta configurar D1, Stripe e os métodos de pagamento na conta do estabelecimento antes de aceitar encomendas reais.
+- Os preços do catálogo no endpoint devem ser atualizados em conjunto com o menu do site.
+- Antes de produção, acrescentar autenticação administrativa, política de privacidade, termos de venda, regras de entrega, notificações e validação operacional dos pedidos.
 
-Substitui pelo número oficial de WhatsApp em formato internacional, apenas algarismos (ex.: `351912345678`). Enquanto não for configurado, o site não abre uma conversa de encomenda.
-
-## Publicação
-- **Cloudflare Pages:** ligar este repositório, selecionar a branch `main` e definir a pasta de saída como `/`. Não é necessário comando de build.
-- **GitHub Pages:** em Settings → Pages, escolher Deploy from a branch, branch `main` e pasta `/ (root)`.
-
-## Antes de divulgar
-- Confirmar preços, ingredientes, disponibilidade e horários com o estabelecimento.
-- Substituir fotografias ilustrativas por fotografias próprias autorizadas.
-- Adicionar o logótipo oficial e o número WhatsApp correto.
-- Acrescentar política de privacidade e informação legal aplicável, se forem recolhidos dados pessoais.
-
-Os preços e descrições são indicativos e devem ser validados pelo estabelecimento. O site não processa pagamentos nem confirma automaticamente stock ou entregas.
+O número WhatsApp de contacto é +351 962 810 650.
