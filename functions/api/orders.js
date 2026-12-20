@@ -34,6 +34,10 @@ export async function onRequestPost({ request, env }) {
         return Response.json({error:"Não foi possível iniciar o pagamento online."},{status:502});
       }
       await env.DB.prepare("UPDATE orders SET stripe_session_id=? WHERE order_number=?").bind(session.id,orderNumber).run();
+      if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
+        const message = "🍔 Nova encomenda " + orderNumber + "\\n" + customer.name + " · " + phone + "\\nPagamento online pendente · Total: " + total.toFixed(2) + "€";
+        await fetch("https://api.telegram.org/bot" + env.TELEGRAM_BOT_TOKEN + "/sendMessage", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({chat_id:env.TELEGRAM_CHAT_ID,text:message}) }).catch(()=>{});
+      }
       return Response.json({order_number:orderNumber,checkout_url:session.url});
     }
     if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
