@@ -4,7 +4,7 @@ export async function onRequestPost({ request, env }) {
     const body = await request.json();
     const { customer, fulfilment, address, payment, requested_time, notes, items } = body || {};
     const phone = String(customer?.phone || "").trim();
-    if (!String(customer?.name || "").trim() || !/^\\+?[0-9 ()-]{8,20}$/.test(phone) || !Array.isArray(items) || !items.length || items.length > 30) return Response.json({ error: "Preenche o nome, telefone e produtos válidos." }, { status: 400 });
+    if (!String(customer?.name || "").trim() || !/^\+?[0-9 ()-]{8,20}$/.test(phone) || !Array.isArray(items) || !items.length || items.length > 30) return Response.json({ error: "Preenche o nome, telefone e produtos válidos." }, { status: 400 });
     if (!["pickup", "delivery"].includes(fulfilment) || !["cash", "online"].includes(payment)) return Response.json({ error: "Opção de entrega ou pagamento inválida." }, { status: 400 });
     if (fulfilment === "delivery" && !String(address || "").trim()) return Response.json({ error: "Indica a morada de entrega." }, { status: 400 });
     if (payment === "online" && (!env.STRIPE_SECRET_KEY || !env.PUBLIC_SITE_URL)) return Response.json({ error: "Pagamento online ainda não está configurado. Escolhe pagamento na entrega/recolha." }, { status: 503 });
